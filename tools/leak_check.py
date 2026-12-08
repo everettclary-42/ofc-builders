@@ -21,7 +21,7 @@ else:
 ALLOW = [r"Everett Clary", r"Onyxia", r"Black Dragonfly"]
 ARCH = ["Everett Clary", "Onyxia", "Black Dragonfly", "The Heart of Eve", "Heart of Eve", "Inner Monologue", "Lounge", "memory notes", "Eve", "public.ourfamilycommons.com"]
 ALLOW_FILES = {"site/index.html": ["Everett Clary"], "site/app.js": ["Everett Clary", "Onyxia", "Black Dragonfly"],
-               "tests/e2e.py": ["Onyxia", "Black Dragonfly"], "README.md": ARCH, "REFERENCES.md": ARCH}
+               "tests/e2e.py": ["Onyxia", "Black Dragonfly"], "README.md": ARCH, "REFERENCES.md": ARCH, "ABOUT.md": ["Everett Clary"]}
 ALLOW_PREFIX = {"docs/": ARCH}
 SKIP_DIRS = {".git", "__pycache__", "screens", "node_modules"}
 SKIP_FILES = {"leak_check.py", "denylist.local.txt"}  # the pattern list itself

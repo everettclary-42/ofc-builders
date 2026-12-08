@@ -5,6 +5,7 @@ A sanitized, fully fictional, dependency-free copy of a private family web platf
 - Live demo: **https://public.ourfamilycommons.com** *(placeholder until published)*
 - Architecture map: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
 - Standards and references: **[REFERENCES.md](REFERENCES.md)**
+- About the author: **[ABOUT.md](ABOUT.md)**
 
 ## Ops Deck: items moving dev → TEST → prod
 
@@ -110,3 +111,7 @@ docs/            architecture, diagrams, standards, Ops Deck mock and media
 ```
 
 Fonts: Geist, under the SIL Open Font License (`site/fonts/LICENSE-Geist-OFL.txt`).
+
+## Author
+
+**Everett Clary.** Builder of AI assistant infrastructure: bot-shepherded headless builds, ledger-first logging, and gated dev → TEST → prod promotion.
