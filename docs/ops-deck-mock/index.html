@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ops Deck mock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Geist;src:url(../../site/fonts/Geist-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Geist;src:url(../../site/fonts/Geist-SemiBold.woff2) format("woff2");font-weight:600}
+@font-face{font-family:GeistMono;src:url(../../site/fonts/GeistMono-Regular.woff2) format("woff2")}
+:root{--bg:#09090b;--panel:#18181b;--line:#27272a;--muted:#a1a1aa;--text:#e4e4e7;--blue:#93c5fd;--amber:#f59e0b;--green:#34d399;--violet:#a78bfa;--red:#e03c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 Geist,system-ui,sans-serif}
+.wrap{width:960px;padding:22px 26px}
+h1{font-size:18px;margin:0 0 2px;font-weight:600}.sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:400;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}
+.mono{font-family:GeistMono,monospace;font-size:12px;color:var(--muted)}
+.track{display:flex;gap:6px}.st{width:62px;text-align:center;padding:3px 0;border-radius:999px;font-size:11px;border:1px solid var(--line);color:#52525b;transition:all .25s}
+.st.done{border-color:#3f3f46;color:var(--muted)}.st.on{color:#09090b;font-weight:600}
+.st.on.dev{background:var(--blue);border-color:var(--blue)}.st.on.test{background:var(--violet);border-color:var(--violet)}.st.on.prod{background:var(--green);border-color:var(--green)}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.running{background:#1e3a5f;color:var(--blue)}.walking{background:#2e1f4f;color:var(--violet)}.await{background:#4a3410;color:var(--amber)}.live{background:#0f3b2c;color:var(--green)}.queued{background:#27272a;color:var(--muted)}
+.hb{font-family:GeistMono,monospace;font-size:12px}.hb.ok{color:var(--green)}.hb.na{color:#52525b}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+.foot{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:10px}
+.tag{color:var(--red);font-weight:600}
+</style></head><body><div class="wrap">
+<h1>Ops Deck <span class="mono">· mock, fake data</span></h1>
+<div class="sub">Control Center lifecycle · ledger-first · status read from live rows, never heartbeats</div>
+<div class="panel"><table><thead><tr><th>Item</th><th>Run</th><th>Stage</th><th>Status</th><th>Heartbeat</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="foot"><span id="clock" class="mono"></span><span><span class="tag">prod</span> needs an explicit human go</span></div>
+</div>
+<script>
+// Fake items only. Each item has a start offset; it advances dev -> TEST -> await go -> prod over a 10 s loop.
+const ITEMS=[["Recipe search filters","run-2041",0],["Weather card refresh","run-2042",1.2],["Gateway retry logic","run-2043",2.4],["Shopping list sync","run-2044",3.4],["Receipt total check","run-2045",4.4]];
+const LOOP=10;
+function phase(t,off){const x=t-off;if(x<0)return 0;if(x<1.6)return 1;if(x<3.2)return 2;if(x<4.0)return 3;return 4;}
+const STAT=[["queued","queued"],["running","building on dev"],["walking","TEST walk"],["await","awaiting go"],["live","live · BUILD_ID verified"]];
+function render(t){t=((t%LOOP)+LOOP)%LOOP;const rows=ITEMS.map(([n,r,o],i)=>{const p=phase(t,o);
+ const cls=(k,s)=>`st ${k} ${p>=s&&p<(k==="prod"?99:s+(k==="test"?2:1))?"on":p>s?"done":""}`;
+ const hb=(p===1||p===2)?`<span class="hb ok"><span class="dot"></span>${(((t*7+i*3)%4)+1).toFixed(0)}s ago</span>`:p===4?`<span class="hb na">closed</span>`:`<span class="hb na">—</span>`;
+ return `<tr><td>${n}</td><td class="mono">${r}</td><td><div class="track"><span class="${cls("dev",1)}">dev</span><span class="${cls("test",2)}">TEST</span><span class="${cls("prod",4)}">prod</span></div></td><td><span class="chip ${STAT[p][0]}">${STAT[p][1]}</span></td><td>${hb}</td></tr>`;}).join("");
+ document.getElementById("rows").innerHTML=rows;document.getElementById("clock").textContent="t+"+t.toFixed(1)+"s · 5 rows · build_runs";}
+window.render=render;
+if(!/static/.test(location.search)){const s=performance.now();(function f(){render((performance.now()-s)/1000);requestAnimationFrame(f)})();}else render(0);
+</script></body></html>

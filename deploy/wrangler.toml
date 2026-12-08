@@ -1,0 +1,7 @@
+# Optional Workers static-assets config. deploy/deploy.sh uses Cloudflare Pages instead.
+# Cloudflare Workers static assets (free plan): serves ../site as-is, no Worker code, no database.
+name = "family-commons-demo"
+compatibility_date = "2026-12-01"
+[assets]
+directory = "../site"
+not_found_handling = "404-page"

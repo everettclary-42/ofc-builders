@@ -1,0 +1,13 @@
+flowchart LR
+  H["Build host"] -->|heartbeat every few s| HB["Heartbeats"]
+  H -->|verbose events| PE[("proc_events log")]
+  H -->|status file| SF["Local status file"]
+  SF -->|sync check| BR[("Live build_runs rows")]
+  HB --> BR
+  PE --> W{"Watchers"}
+  BR --> W
+  W -->|no heartbeat > 5 min| ST["Stalled-build alert<br/>reported with last heartbeat;<br/>cause recorded before relaunch"]
+  W -->|status file stale or unsynced| SY["Reporting-pipeline alert"]
+  BR -->|fresh read before every status| E{{"Eve speaks status<br/>only from a fresh live row"}}
+  ST --> E
+  SY --> E

@@ -1,0 +1,14 @@
+flowchart LR
+  B["Brief<br/>named design targets,<br/>decision checklist"] --> L[("Ledger row<br/>build_runs opened")]
+  L --> D["Build on dev<br/>Black Dragonfly"]
+  D --> G1{"Gates<br/>gitleaks secret scan<br/>leak check"}
+  G1 -->|fail| X["Fix forward<br/>in the same build"]
+  X --> D
+  G1 -->|pass| W["Automated TEST walk<br/>signed-in browser walk"]
+  W --> T["Auto-promotion to TEST<br/>backup of what it replaces"]
+  T --> V{"Verify from the live row<br/>never from a heartbeat"}
+  V --> H{{"Human approval<br/>owner's explicit go"}}
+  H --> P["Prod deploy<br/>backup first, migration-parity gate"]
+  P --> ID{"BUILD_ID in the build log<br/>matches the live build?"}
+  ID -->|yes| OK["Release recorded,<br/>ledger row closed"]
+  ID -->|no| RB["Automatic rollback<br/>+ alert"]

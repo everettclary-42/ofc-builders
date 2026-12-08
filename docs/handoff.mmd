@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  actor O as Owner
+  participant E as Eve (assistant)
+  participant L as Control Center ledger
+  participant X as Onyxia (build shepherd)
+  participant H as Build host
+  O->>E: Ask (chat or voice)
+  E->>L: Open build_runs row (ledger first)
+  E->>X: Brief: design targets, decisions, checks
+  X->>H: Dispatch headless build + TEST walk
+  H-->>L: Phase events + heartbeats (async)
+  X-->>E: Question (routed through Eve, never to the owner directly)
+  E-->>X: Answer, or the owner's answer relayed
+  H-->>L: Result + BUILD_ID, row closed
+  E->>L: Read the fresh live row
+  E-->>O: Verified result, no babysitting
+  O->>E: Explicit go for prod
+  E->>X: Approved scripted prod deploy (auto-rollback)
