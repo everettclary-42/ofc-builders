@@ -77,7 +77,9 @@ flowchart LR
 - **Reporting-pipeline check:** the build host's local status file must be written and synced to the ledger; a stale or unsynced file is its own alert, even with a live heartbeat.
 - **Status truth:** every build or deploy status is spoken from a fresh live row, never from memory or an earlier check.
 
-The full system map, deploy flow and bot room design are in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+## Architecture
+
+Postgres is the single source of truth for persistent state. All core bot data lives there: memory notes and handoffs, Wisdom Notes, The Heart of Eve, the Inner Monologue, the Relationship Matrix, Control Center items, stage events, `build_runs` and `proc_events`, and the living task list. File and object storage hold only binaries (media files and build outputs), and Drive copies are retired. The full system map, deploy flow and bot room design are in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ## Run it locally
 

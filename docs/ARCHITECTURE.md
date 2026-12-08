@@ -6,48 +6,57 @@ This is a high-level, privacy-safe map of the system behind the demo: an AI assi
 
 ```mermaid
 flowchart LR
-  subgraph STORES["Memory and knowledge stores"]
-    MEM[("Bot memory layer<br/>durable facts + structured<br/>memory notes in Postgres")]
-    HEART["The Heart of Eve<br/>versioned identity and<br/>values document"]
-    WIS["Wisdom Notes<br/>operating rules and lessons;<br/>sha/rev-checked, approval-ref writes"]
+  subgraph STORES["Core bot data - all in Postgres"]
+    MEM["Bot memory layer<br/>memory notes + handoffs"]
+    HEART["The Heart of Eve<br/>versioned identity and values doc"]
+    WIS["Wisdom Notes<br/>rules + lessons; sha/rev-checked,<br/>approval-ref writes"]
     MONO["Inner Monologue<br/>append-only reflective journal"]
-    REL[("Relationship Matrix<br/>Postgres table: per-person<br/>greeting and tone rules")]
+    REL["Relationship Matrix<br/>per-person greeting and tone rules"]
+    TASK["Living task list<br/>scratch-pad task rows"]
+    CC["Control Center<br/>items, stage events, build_runs,<br/>proc_events, heartbeats; 8-stage lifecycle"]
   end
+  PG[("Postgres<br/>single source of truth<br/>for persistent state")]
+  FS[("File / object storage<br/>binaries only:<br/>media files, build outputs")]
   OWNER(("Owner"))
-  EVE{{"Eve - the assistant<br/>reads stores at wake-up,<br/>plans and orchestrates work"}}
+  EVE{{"Eve - the assistant<br/>reads Postgres at wake-up,<br/>plans and orchestrates work"}}
   LOOKUP["person-lookup tool<br/>queried at conversation start"]
   subgraph LOUNGE["Bot room - Lounge (draft)"]
     GW["Room gateway<br/>summons bots into a shared room"]
-    PRES["Presence + thinking<br/>indicators"]
+    PRES["Presence + thinking indicators"]
   end
   subgraph BUILD["Build pipeline"]
     ONX["Onyxia<br/>build shepherd bot"]
     BDF["Black Dragonfly<br/>build + test host<br/>Grok Build / Cursor CLI"]
-    CC[("Control Center<br/>8-stage lifecycle board<br/>build_runs ledger, proc_events,<br/>heartbeats")]
   end
   subgraph ENVS["Environments"]
     DEV["dev"] --> TEST["TEST"] --> PROD["prod"]
   end
-  MEM --> EVE
-  HEART --> EVE
-  WIS --> EVE
-  MONO --> EVE
-  REL --> LOOKUP --> EVE
+  MEM --> PG
+  HEART --> PG
+  WIS --> PG
+  MONO --> PG
+  REL --> PG
+  TASK --> PG
+  CC --> PG
+  PG -->|wake-up load + live rows| EVE
+  PG --> LOOKUP --> EVE
+  EVE -->|rev-checked writes, appends,<br/>ledger rows| PG
   OWNER <-->|chat / voice| EVE
-  EVE -->|brief + ledger row| ONX
+  EVE -->|ledger-first brief| ONX
   EVE <--> GW
   GW --- PRES
   ONX -->|dispatch| BDF
   BDF -->|compile + walk| DEV
-  ONX -->|phase events| CC
-  BDF -->|verbose logs| CC
-  CC -->|live row = status truth| EVE
-  EVE -->|writes lessons| WIS
-  EVE -->|appends| MONO
+  ONX -->|build_runs + proc_events| PG
+  BDF -->|build outputs| FS
   OWNER -.->|explicit go| PROD
 ```
 
 Rendered copies: [architecture.svg](architecture.svg) · [architecture.png](architecture.png) · source [architecture.mmd](architecture.mmd)
+
+### Postgres is the single source of truth
+
+All core bot infrastructure data lives in Postgres, which is the single source of truth for persistent state: the bot memory layer (memory notes and handoffs), Wisdom Notes, The Heart of Eve, the Inner Monologue, the Relationship Matrix, the Control Center rows (items, stage events, `build_runs`, `proc_events`) and the living task list (scratch-pad task rows). Each lives in its own schema behind least-privilege roles, for example a `memory` schema for notes and handoffs, a `core` schema for rev-controlled documents with sha and revision checks, a `people` schema for the relationship table and a `board` schema for the lifecycle and ledger, with narrow write roles such as a build-logging role that can only insert its own runs and events. The file system and object storage hold only large binary artifacts such as media files and build outputs. Drive copies are retired: nothing reads them and nothing falls back to them.
 
 ### Components
 
